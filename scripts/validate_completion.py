@@ -41,10 +41,14 @@ def _load_json(path: Path, label: str, report: Report) -> Any:
         report.operational_error = True
         return None
     try:
-        return json.loads(raw)
+        data = json.loads(raw)
     except json.JSONDecodeError as exc:
         report.error(f"{label} is not valid JSON (line {exc.lineno}, column {exc.colno}): {exc.msg}")
         return None
+    if not isinstance(data, dict):
+        report.error(f"{label} root must be a JSON object")
+        return None
+    return data
 
 
 def _records_by_id(value: Any, field: str, label: str, report: Report) -> dict[str, dict[str, Any]]:
@@ -154,6 +158,20 @@ def validate_completion(manifest_path: Path, state_path: Path) -> Report:
         attempts = record.get("attempts")
         if isinstance(attempts, bool) or not isinstance(attempts, int) or attempts < 0:
             report.error(f"{entry_label}.attempts must be a non-negative integer")
+
+        if "last_action" not in record:
+            report.error(f"{entry_label} must contain field 'last_action'")
+        else:
+            last_action = record.get("last_action")
+            if last_action is not None and not _nonempty_string(last_action):
+                report.error(f"{entry_label}.last_action must be a non-empty string or null")
+
+        if "next_action" not in record:
+            report.error(f"{entry_label} must contain field 'next_action'")
+        else:
+            next_action = record.get("next_action")
+            if next_action is not None and not _nonempty_string(next_action):
+                report.error(f"{entry_label}.next_action must be a non-empty string or null")
 
     if state.get("claimed_complete") is True:
         incomplete_reqs = sorted(identifier for identifier in req_manifest_ids if req_state.get(identifier, {}).get("status") != "verified")

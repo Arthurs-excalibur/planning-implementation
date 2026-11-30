@@ -95,6 +95,40 @@ class ValidateCompletionTests(unittest.TestCase):
             report = validate_completion(plan, plan / "execution-state.json")
             self.assertTrue(any("evidence[0].source" in error for error in report.errors))
 
+    def test_null_json_root_fails(self):
+        with tempfile.TemporaryDirectory() as temp:
+            plan = self._temp_plan(Path(temp))
+            (plan / "execution-state.json").write_text("null", encoding="utf-8")
+            report = validate_completion(plan, plan / "execution-state.json")
+            self.assertFalse(report.ok)
+            self.assertTrue(any("root must be a JSON object" in error for error in report.errors))
+
+        with tempfile.TemporaryDirectory() as temp:
+            plan = self._temp_plan(Path(temp))
+            (plan / "manifest.json").write_text("null", encoding="utf-8")
+            report = validate_completion(plan, plan / "execution-state.json")
+            self.assertFalse(report.ok)
+            self.assertTrue(any("root must be a JSON object" in error for error in report.errors))
+
+    def test_missing_or_invalid_checkpoint_fields_fails(self):
+        with tempfile.TemporaryDirectory() as temp:
+            plan = self._temp_plan(Path(temp))
+            self._rewrite_state(plan, lambda d: d["tasks"][0].pop("last_action"))
+            report = validate_completion(plan, plan / "execution-state.json")
+            self.assertTrue(any("must contain field 'last_action'" in error for error in report.errors))
+
+        with tempfile.TemporaryDirectory() as temp:
+            plan = self._temp_plan(Path(temp))
+            self._rewrite_state(plan, lambda d: d["tasks"][0].update(last_action=""))
+            report = validate_completion(plan, plan / "execution-state.json")
+            self.assertTrue(any("last_action must be a non-empty string or null" in error for error in report.errors))
+
+        with tempfile.TemporaryDirectory() as temp:
+            plan = self._temp_plan(Path(temp))
+            self._rewrite_state(plan, lambda d: d["tasks"][0].pop("next_action"))
+            report = validate_completion(plan, plan / "execution-state.json")
+            self.assertTrue(any("must contain field 'next_action'" in error for error in report.errors))
+
     def test_cli_exit_codes(self):
         valid = subprocess.run([sys.executable, str(SCRIPTS / "validate_completion.py"), str(FIXTURE)], capture_output=True, text=True)
         self.assertEqual(valid.returncode, 0, valid.stderr)

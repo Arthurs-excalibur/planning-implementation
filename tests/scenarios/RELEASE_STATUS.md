@@ -4,7 +4,11 @@ Date: 2026-11-30
 
 ## Automated checks performed in this build session
 
-- [x] Python standard-library unit tests pass (`22` tests).
+- [x] Python standard-library unit tests pass (`27` tests).
+- [x] Multi-OS, multi-version CI workflow enabled across Linux, Windows, and macOS (Python 3.9–3.12).
+- [x] Null JSON root parsing regression tests pass for both manifest and execution-state.
+- [x] Requirement-to-task mapping coverage verification passes.
+- [x] Task checkpoint field verification (`last_action`, `next_action`) passes.
 - [x] Valid plan fixture passes `validate_docs.py`.
 - [x] Valid execution-state fixture passes `validate_completion.py`.
 - [x] Python bytecode compilation passes for validators and unit tests.

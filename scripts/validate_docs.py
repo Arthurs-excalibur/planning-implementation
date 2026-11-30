@@ -244,6 +244,29 @@ def validate_manifest_data(data: Any, plan_dir: Path, report: Report) -> None:
                     report.error(f"{label}.{field} references unknown ID {reference!r}")
     _check_acyclic(tasks, "id", task_ids, report, "task")
 
+    # Verify requirement-to-task coverage:
+    # Every requirement should be covered by at least one task.
+    # If a must-have requirement has no mapped task, report an error.
+    # For should/could requirements, report a warning if unmapped.
+    covered_requirement_ids: set[str] = set()
+    for task in tasks:
+        if isinstance(task, dict):
+            req_ids = task.get("requirement_ids", [])
+            if isinstance(req_ids, list):
+                for rid in req_ids:
+                    if isinstance(rid, str):
+                        covered_requirement_ids.add(rid)
+
+    for item in requirements:
+        if isinstance(item, dict):
+            rid = item.get("id")
+            priority = item.get("priority")
+            if isinstance(rid, str) and rid not in covered_requirement_ids:
+                if priority == "must":
+                    report.error(f"requirement {rid} ('must' priority) is not mapped to any task")
+                else:
+                    report.warning(f"requirement {rid} ('{priority}' priority) is not mapped to any task")
+
 
 def validate_plan(target: Path) -> Report:
     report = Report()

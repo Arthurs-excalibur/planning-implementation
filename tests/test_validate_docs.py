@@ -93,6 +93,38 @@ class ValidateDocsTests(unittest.TestCase):
             report = validate_plan(plan)
             self.assertTrue(any("unknown ID 'REQ-999'" in error for error in report.errors))
 
+    def test_unmapped_must_requirement_fails(self):
+        with tempfile.TemporaryDirectory() as temp:
+            plan = self._copy_fixture(Path(temp))
+            # Remove REQ-001 from all tasks
+            def mutate(data):
+                for task in data["tasks"]:
+                    task["requirement_ids"] = [rid for rid in task.get("requirement_ids", []) if rid != "REQ-001"]
+            self._rewrite(plan, mutate)
+            report = validate_plan(plan)
+            self.assertFalse(report.ok)
+            self.assertTrue(any("requirement REQ-001 ('must' priority) is not mapped" in error for error in report.errors))
+
+    def test_unmapped_should_requirement_warns_not_errors(self):
+        with tempfile.TemporaryDirectory() as temp:
+            plan = self._copy_fixture(Path(temp))
+            # REQ-002 is priority should; remove it from tasks
+            def mutate(data):
+                for task in data["tasks"]:
+                    task["requirement_ids"] = [rid for rid in task.get("requirement_ids", []) if rid != "REQ-002"]
+            self._rewrite(plan, mutate)
+            report = validate_plan(plan)
+            self.assertTrue(report.ok)
+            self.assertTrue(any("requirement REQ-002 ('should' priority) is not mapped" in warning for warning in report.warnings))
+
+    def test_null_json_root_fails(self):
+        with tempfile.TemporaryDirectory() as temp:
+            plan = self._copy_fixture(Path(temp))
+            (plan / "manifest.json").write_text("null", encoding="utf-8")
+            report = validate_plan(plan)
+            self.assertFalse(report.ok)
+            self.assertTrue(any("manifest root must be a JSON object" in error for error in report.errors))
+
     def test_cli_exit_codes_valid_invalid_and_missing(self):
         valid = subprocess.run([sys.executable, str(SCRIPTS / "validate_docs.py"), str(FIXTURE)], capture_output=True, text=True)
         self.assertEqual(valid.returncode, 0, valid.stderr)
