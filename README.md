@@ -1,4 +1,4 @@
-# Planning-Implementation
+# Planning-Implementation Skill
 
 A portable, task-aware planning and execution skill system. Version 1 contains two independently invocable agent skills, a shared documentation contract, read-only Python validators, and tests. It does **not** include a custom execution runner or promise background execution.
 
