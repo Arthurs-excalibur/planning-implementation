@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "plan_id": "sample-research",
+  "title": "Sample Research Task",
+  "task_type": "research",
+  "objective": "Produce a sourced summary of a defined topic",
+  "created_at": "2026-11-30T06:00:00Z",
+  "scope": {
+    "in_scope": [
+      "Answer the research question using reliable sources"
+    ],
+    "out_of_scope": []
+  },
+  "assumptions": [
+    "The agent has web access for current claims"
+  ],
+  "documents": [
+    "PLAN.md",
+    "RESEARCH_PLAN.md"
+  ],
+  "requirements": [
+    {
+      "id": "REQ-001",
+      "description": "Answer the primary research question",
+      "priority": "must",
+      "acceptance_criteria": [
+        "The summary directly answers the question",
+        "Material claims have traceable sources"
+      ],
+      "dependencies": [],
+      "verification": {
+        "method": "Review answer against research question and source list",
+        "expected_evidence": "Final summary and source references"
+      }
+    },
+    {
+      "id": "REQ-002",
+      "description": "Separate facts from uncertainty",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Material uncertainty is stated instead of guessed"
+      ],
+      "dependencies": [
+        "REQ-001"
+      ],
+      "verification": {
+        "method": "Review the summary for uncertainty and unsupported assertions",
+        "expected_evidence": "Reviewed final text"
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "description": "Collect and assess sources",
+      "requirement_ids": [
+        "REQ-001"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "TASK-002",
+      "description": "Synthesize and review the answer",
+      "requirement_ids": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "dependencies": [
+        "TASK-001"
+      ]
+    }
+  ]
+}
