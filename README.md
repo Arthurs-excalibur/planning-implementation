@@ -2,6 +2,22 @@
 
 A portable, task-aware planning and execution skill system. Version 1 contains two independently invocable agent skills, a shared documentation contract, read-only Python validators, and tests. It does **not** include a custom execution runner or promise background execution.
 
+## Got an idea? Let's turn it into something real.
+
+You don't need a perfect prompt, a full spec, or all the technical details figured out before you start. Just tell the AI what you want to accomplish.
+
+```text
+Your idea  →  /plan (clarify & spec)  →  /implement (build, test, fix, verify)  →  Verified result or clear blocker report
+```
+
+1. **Plan it out with `/plan`** — Share a messy or incomplete idea. The AI asks only the questions that matter, recommends defaults, and writes a right-sized plan.
+2. **Build it with `/implement`** — The AI executes the plan step by step, checks its own work, recovers from fixable errors, and records real evidence.
+3. **Verify honestly** — Instead of saying "done" after a first attempt, it reports what is verified, what remains, and what is blocking progress.
+
+**Use it for:** new apps and websites · bug investigations and fixes · UI/UX and refactors · research, data analysis, automation, and content.
+
+*[Jump to installation ↓](#quick-start-installation)*
+
 ## Skills
 
 - **`/plan`** (`skills/plan/SKILL.md`): turns a rough request into an actionable plan, after inspecting available context and asking only consequential questions. It creates and validates a task-specific documentation package, then stops.
